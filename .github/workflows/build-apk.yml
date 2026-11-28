@@ -38,12 +38,12 @@ jobs:
           gradle-version: '8.13'
       - name: Build release APK
         working-directory: ${{ steps.locate.outputs.project_dir }}
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleDebug --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: barguna-online-release-apk
+          name: barguna-online-debug-apk
           path: |
-            **/build/outputs/apk/release/*.apk
+            **/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
