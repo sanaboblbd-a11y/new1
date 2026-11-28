@@ -14,31 +14,31 @@ jobs:
         run: |
           mkdir -p project
           unzip -q barguna-online-tech-pro-full-updated-router.zip -d project
-          echo "Extracted project files:"
-          find project -maxdepth 4 -type f | head -100
+          echo "Project files:"
+          find project -maxdepth 3 -type f | head -100
       - name: Locate Android Gradle project
         id: locate
         shell: bash
         run: |
-          WRAPPER="$(find "$GITHUB_WORKSPACE/project" -type f -name gradlew -print -quit)"
-          if [ -z "$WRAPPER" ]; then
-            echo "::error::No Gradle wrapper (gradlew) found in the uploaded ZIP."
-            echo "Top-level extracted directories:"
-            find project -maxdepth 3 -type f | head -200
+          SETTINGS="$(find "$GITHUB_WORKSPACE/project" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+          if [ -z "$SETTINGS" ]; then
+            echo "::error::No settings.gradle(.kts) found in ZIP."
             exit 1
           fi
-          PROJECT_DIR="$(dirname "$WRAPPER")"
+          PROJECT_DIR="$(dirname "$SETTINGS")"
           echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
-          chmod +x "$WRAPPER"
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
       - name: Build release APK
         working-directory: ${{ steps.locate.outputs.project_dir }}
-        run: ./gradlew assembleRelease --no-daemon
+        run: gradle assembleRelease --no-daemon
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
