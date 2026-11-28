@@ -1,9 +1,6 @@
 name: Build Android APK
 on:
   push:
-    paths:
-      - '.github/workflows/build-apk.yml'
-      - 'barguna-online-tech-pro-full-updated-router.zip'
   workflow_dispatch:
 permissions:
   contents: read
