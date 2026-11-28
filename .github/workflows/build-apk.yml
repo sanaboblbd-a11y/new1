@@ -36,6 +36,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
+      - name: Inspect APK signing configuration
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          grep -RniE 'storeFile|storePassword|keyAlias|keyPassword|debugConfig' --include='*.gradle' --include='*.gradle.kts' . || true
       - name: Build release APK
         working-directory: ${{ steps.locate.outputs.project_dir }}
         run: gradle assembleDebug --no-daemon
